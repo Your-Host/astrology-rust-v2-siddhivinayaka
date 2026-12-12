@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jyotishya Siddhanta | Free Kundali &amp; Vedic Horoscope</title>
+  <meta name="description" content="Single-page Vedic astrology calculator: Kundali, Panchanga, Shodashvarga, Shadbala, Ashtakvarga, Dashas, Jaimini and KP.">
+  <link rel="icon" type="image/png" href="static/ganpati-bappa.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="page">
+
+    <!-- Top bar -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="branding">
+          <img class="brand-logo" src="static/ganpati-bappa.png" alt="Ganpati Bappa" width="54" height="54">
+          <div>
+            <h1>Jyotishya Siddhanta</h1>
+            <p class="subtitle">Free Kundali &bull; Vedic Horoscope</p>
+          </div>
+        </div>
+        <nav class="top-nav">
+          <a href="/" class="active">Kundali</a>
+        </nav>
+        <div class="header-actions">
+          <button id="btn-print" class="btn btn-ghost" title="Print or Save Report as PDF">🖨 Print / PDF</button>
+          <button id="btn-new-profile" class="btn btn-pill" title="Save a new person profile">＋ New Profile</button>
+        </div>
+      </div>
+      <div class="profiles-bar">
+        <div class="profiles-label">Saved profiles</div>
+        <div class="profiles-list" id="profiles-container"></div>
+      </div>
+    </header>
+
+    <!-- Main dark card -->
+    <main class="stage-card">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Free Kundali &bull; 100% working calculations</span>
+          <h2 class="hero-title">Your stars,<br>decoded.</h2>
+          <p class="hero-sub">Enter birth details once — get the full Vedic horoscope on this one page: Kundali charts, Panchanga, Shadbala, Ashtakvarga, Dashas, Jaimini and KP. Nothing to install beyond this page.</p>
+          <div class="hero-ctas">
+            <button id="btn-hero-cta" class="btn btn-white">Get my Kundali <span aria-hidden="true">→</span></button>
+            <button id="btn-hero-form" class="btn btn-ghost">Birth details</button>
+          </div>
+          <p class="hero-meta">🕉 Default: 13-Apr-2008, 06:35 AM, Kolkata &bull; Lahiri ayanamsa &bull; Swiss Ephemeris DE431</p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-price-row">
+            <div>
+              <div class="hero-lagna-label">Lagna (Ascendant)</div>
+              <div class="hero-lagna" id="hero-lagna">–</div>
+              <div class="hero-moon" id="hero-moon">–</div>
+            </div>
+          </div>
+          <div class="hero-chart" id="svg-hero-container"></div>
+          <div class="hero-style-row">
+            <span class="hero-style-label">Kundali setting</span>
+            <div class="style-pills">
+              <button class="style-pill active" data-style="north">North Indian</button>
+              <button class="style-pill" data-style="south">South Indian</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BIRTH DETAILS FORM -->
+      <section class="form-section" id="birth-details">
+        <h3 class="block-title">Birth details</h3>
+        <form id="horoscope-form" class="control-form">
+          <div class="form-group">
+            <label for="input-name">Name</label>
+            <input type="text" id="input-name" value="Default Chart" required>
+          </div>
+          <div class="form-group">
+            <label for="input-date">Date of birth</label>
+            <input type="date" id="input-date" value="2008-04-13" min="1800-01-01" max="2100-12-31" required>
+          </div>
+          <div class="form-group">
+            <label for="input-time">Time of birth</label>
+            <input type="time" id="input-time" step="1" value="06:35" required>
+            <label class="check-inline" for="input-time-unknown">
+              <input type="checkbox" id="input-time-unknown">
+              <span>No birth time — DOB only</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="input-gender">Gender</label>
+            <select id="input-gender" class="select-styled">
+              <option value="Male" selected>Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-city">City / place</label>
+            <input type="text" id="input-city" value="Kolkata, India" required>
+          </div>
+          <div class="form-group">
+            <label for="input-lat">Latitude (°N)</label>
+            <input type="number" step="0.0001" id="input-lat" value="22.5726" min="-90" max="90" required>
+          </div>
+          <div class="form-group">
+            <label for="input-lon">Longitude (°E)</label>
+            <input type="number" step="0.0001" id="input-lon" value="88.3639" min="-180" max="180" required>
+          </div>
+          <div class="form-group">
+            <label for="input-tz">Timezone (UTC±h)</label>
+            <input type="number" step="0.01" id="input-tz" value="5.5" min="-12" max="14" required>
+          </div>
+          <div class="form-group">
+            <label for="input-year">Varshphal year</label>
+            <input type="number" id="input-year" value="2026" min="1800" max="2100">
+          </div>
+          <div class="form-group btn-col">
+            <button type="submit" id="btn-calculate" class="btn btn-white btn-full"><span>✨ Calculate Kundali</span></button>
+          </div>
+        </form>
+        <div class="export-row">
+          <div class="export-info"><strong>Share with AI</strong><span>Full report as text, wrapped in an AI-reading prompt.</span></div>
+          <div class="export-btns">
+            <button id="btn-download-md" class="btn btn-white">⤓ Download .md</button>
+            <button id="btn-copy-ai" class="btn btn-ghost">⧉ Copy for AI</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOB-ONLY VERIFIED PANEL -->
+      <section id="dob-only-panel" class="dob-panel hidden" aria-live="polite"></section>
+
+      <!-- SECTION PILLS -->
+      <nav class="section-nav" id="section-nav" aria-label="Report sections">
+        <a class="nav-link active" href="#tab-charts">Charts</a>
+        <a class="nav-link" href="#tab-panchanga">Panchanga</a>
+        <a class="nav-link" href="#tab-avkahada">Avkahada</a>
+        <a class="nav-link" href="#tab-planets">Planets</a>
+        <a class="nav-link" href="#tab-shadbala">Shadbala</a>
+        <a class="nav-link" href="#tab-ashtakvarga">Ashtakvarga</a>
+        <a class="nav-link" href="#tab-aspects">Aspects</a>
+        <a class="nav-link" href="#tab-dasha">Dashas</a>
+        <a class="nav-link" href="#tab-jaimini">Jaimini</a>
+        <a class="nav-link" href="#tab-kp">KP System</a>
+        <a class="nav-link" href="#tab-lalkitab">Lal Kitab</a>
+        <a class="nav-link" href="#tab-extended">Extended</a>
+      </nav>
+
+      <!-- ============ REPORT (one page) ============ -->
+      <div class="report">
+
+      <!-- CHARTS -->
+      <section id="tab-charts" class="report-section">
+        <div class="section-title">
+          <h2>Visual Charts</h2>
+          <p>North / South Indian Kundali with all 16 divisional charts</p>
+        </div>
+        <div class="charts-controls">
+          <div class="chart-select-group">
+            <label for="select-chart">Chart</label>
+            <select id="select-chart" class="select-styled">
+              <optgroup label="Special &amp; auxiliary charts">
+                <option value="Chalit">Chalit Chart (Bhava Chalit)</option>
+                <option value="Varshphal" id="opt-varshphal">Varshphal Chart (Solar Return 2026)</option>
+                <option value="Karakamsa">Karakamsa Chart (D9 from Atmakaraka)</option>
+                <option value="Swamsa">Swamsa Chart (Atmakaraka Navamsha)</option>
+                <option value="Ashtakvarga">Ashtakvarga Chart (Sarvashtakavarga)</option>
+              </optgroup>
+              <optgroup label="Shodashvarga charts (16 divisional charts)">
+                <option value="D1" selected>1. D1 — Lagna / Rashi</option>
+                <option value="D2">2. D2 — Hora (wealth)</option>
+                <option value="D3">3. D3 — Drekkana (siblings)</option>
+                <option value="D4">4. D4 — Chaturthamsha (assets)</option>
+                <option value="D7">5. D7 — Saptamamsha (children)</option>
+                <option value="D9">6. D9 — Navamsha (marriage)</option>
+                <option value="D10">7. D10 — Dashamamsha (career)</option>
+                <option value="D12">8. D12 — Dwadashamamsha (parents)</option>
+                <option value="D16">9. D16 — Shodashamsha (vehicles)</option>
+                <option value="D20">10. D20 — Vimshamsha (spiritual)</option>
+                <option value="D24">11. D24 — Chaturvimshamsha (learning)</option>
+                <option value="D27">12. D27 — Bhamsa (strengths)</option>
+                <option value="D30">13. D30 — Trimshamsha (misfortunes)</option>
+                <option value="D40">14. D40 — Khavedamsha (auspicious)</option>
+                <option value="D45">15. D45 — Akshvedamsha (well-being)</option>
+                <option value="D60">16. D60 — Shashtiamsha (past karmas)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="chart-badges">
+            <span class="badge" id="badge-chart-name">D1</span>
+            <span class="badge badge-accent" id="badge-asc-info">Lagna: Aries</span>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="card-header">
+              <h3 id="current-chart-title">Lagna Kundali (D1)</h3>
+              <span class="chart-style-tag" id="current-style-tag">North Indian Diamond</span>
+            </div>
+            <div class="chart-svg-wrapper" id="svg-chart-container"></div>
+          </div>
+          <div class="chart-card">
+            <div class="card-header">
+              <h3>Navamsha Kundali (D9)</h3>
+              <span class="chart-style-tag">Dharma &amp; soul matrix</span>
+            </div>
+            <div class="chart-svg-wrapper" id="svg-d9-container"></div>
+          </div>
+        </div>
+        <div class="planets-ribbon" id="planets-ribbon-container"></div>
+      </section>
+
+      <!-- PANCHANGA -->
+      <section id="tab-panchanga" class="report-section">
+        <div class="section-title">
+          <h2>Panchanga &amp; Astronomy</h2>
+          <p>Five limbs of time at birth + precise astronomical parameters</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Tithi</div><div class="kpi-value" id="p-tithi-name">–</div><div class="kpi-sub" id="p-tithi-sub">–</div></div>
+          <div class="kpi-card"><div class="kpi-label">Paksha</div><div class="kpi-value" id="p-paksha">–</div><div class="kpi-sub">Lunar fortnight</div></div>
+          <div class="kpi-card"><div class="kpi-label">Nakshatra</div><div class="kpi-value" id="p-nakshatra">–</div><div class="kpi-sub" id="p-nak-lord">–</div></div>
+          <div class="kpi-card"><div class="kpi-label">Yoga</div><div class="kpi-value" id="p-yoga">–</div><div class="kpi-sub" id="p-yoga-sub">–</div></div>
+          <div class="kpi-card"><div class="kpi-label">Karana</div><div class="kpi-value" id="p-karana">–</div><div class="kpi-sub">Half tithi</div></div>
+          <div class="kpi-card"><div class="kpi-label">Vara</div><div class="kpi-value" id="p-vara">–</div><div class="kpi-sub" id="p-vara-lord">–</div></div>
+        </div>
+        <div class="grid-2col mt-4">
+          <div class="table-card">
+            <h3>Birth time &amp; timing</h3>
+            <table class="data-table">
+              <tbody>
+                <tr><td>Ishtkaal (birth after sunrise)</td><td class="val-bold" id="p-ishtkaal">–</td></tr>
+                <tr><td>Local Mean Time (LMT)</td><td class="val-bold" id="p-lmt">–</td></tr>
+                <tr><td>Greenwich Mean Time (UTC)</td><td class="val-bold" id="p-gmt">–</td></tr>
+                <tr><td>Local time correction</td><td class="val-bold" id="p-time-corr">–</td></tr>
+                <tr><td>War time / DST correction</td><td class="val-bold" id="p-war-corr">–</td></tr>
+                <tr><td>Sunrise (local)</td><td class="val-bold" id="p-sunrise">–</td></tr>
+                <tr><td>Sunset (local)</td><td class="val-bold" id="p-sunset">–</td></tr>
+                <tr><td>Day duration (Dina Mana)</td><td class="val-bold" id="p-day-dur">–</td></tr>
+                <tr><td>Night duration (Ratri Mana)</td><td class="val-bold" id="p-night-dur">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-card">
+            <h3>Constants &amp; Ayanamsa</h3>
+            <table class="data-table">
+              <tbody>
+                <tr><td>Julian Day (JD)</td><td class="val-bold" id="p-jd">–</td></tr>
+                <tr><td>Sidereal time (RAMC / LST)</td><td class="val-bold" id="p-sid">–</td></tr>
+                <tr><td>Obliquity of ecliptic</td><td class="val-bold" id="p-obliq">–</td></tr>
+                <tr><td>Lahiri ayanamsa</td><td class="val-bold" id="p-lahiri">–</td></tr>
+                <tr><td>KP ayanamsa</td><td class="val-bold" id="p-kp-ayan">–</td></tr>
+                <tr><td>Indian sun sign (Nirayana)</td><td class="val-bold" id="p-sun-ind">–</td></tr>
+                <tr><td>Western sun sign (Sayana)</td><td class="val-bold" id="p-sun-west">–</td></tr>
+                <tr><td>Lagna lord</td><td class="val-bold" id="p-lagna-lord">–</td></tr>
+                <tr><td>Rasi lord</td><td class="val-bold" id="p-rasi-lord">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- AVKAHADA -->
+      <section id="tab-avkahada" class="report-section">
+        <div class="section-title">
+          <h2>Avkahada &amp; Ghatak Chakra</h2>
+          <p>Koota characteristics and sensitive factors</p>
+        </div>
+        <div class="grid-2col">
+          <div class="table-card">
+            <h3>Avkahada Chakra</h3>
+            <table class="data-table">
+              <tbody>
+                <tr><td>Varna</td><td class="val-bold" id="avk-varna">–</td></tr>
+                <tr><td>Vashya</td><td class="val-bold" id="avk-vashya">–</td></tr>
+                <tr><td>Yoni</td><td class="val-bold" id="avk-yoni">–</td></tr>
+                <tr><td>Gana</td><td class="val-bold" id="avk-gana">–</td></tr>
+                <tr><td>Nadi</td><td class="val-bold" id="avk-nadi">–</td></tr>
+                <tr><td>Tatva</td><td class="val-bold" id="avk-tatva">–</td></tr>
+                <tr><td>Paya</td><td class="val-bold" id="avk-paya">–</td></tr>
+                <tr><td>Varna lord</td><td class="val-bold" id="avk-varna-lord">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-card">
+            <h3 class="text-danger">Ghatak Chakra</h3>
+            <table class="data-table">
+              <tbody>
+                <tr><td>Bad day</td><td class="val-danger" id="gh-day">–</td></tr>
+                <tr><td>Bad month</td><td class="val-danger" id="gh-month">–</td></tr>
+                <tr><td>Bad tithi</td><td class="val-danger" id="gh-tithi">–</td></tr>
+                <tr><td>Bad nakshatra</td><td class="val-danger" id="gh-nak">–</td></tr>
+                <tr><td>Bad prahar</td><td class="val-danger" id="gh-prahar">–</td></tr>
+                <tr><td>Bad rasi</td><td class="val-danger" id="gh-rasi">–</td></tr>
+                <tr><td>Bad lagna</td><td class="val-danger" id="gh-lagna">–</td></tr>
+                <tr><td>Bad yoga</td><td class="val-danger" id="gh-yoga">–</td></tr>
+                <tr><td>Bad karan</td><td class="val-danger" id="gh-karan">–</td></tr>
+                <tr><td>Bad planets</td><td class="val-danger" id="gh-planets">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLANETS -->
+      <section id="tab-planets" class="report-section">
+        <div class="section-title">
+          <h2>Planets &amp; Chalit Cusps</h2>
+          <p>Sidereal degrees, nakshatras, speeds and bhava limits</p>
+        </div>
+        <div class="table-card mb-4">
+          <h3>Planetary coordinates (Graha Sthiti)</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="table-planets">
+              <thead>
+                <tr><th>Planet</th><th>Rashi</th><th>Degree (DMS)</th><th>House</th><th>Latitude</th><th>Speed (°/day)</th><th>Status</th><th>Nakshatra</th><th>Pada</th><th>Nak lord</th></tr>
+              </thead>
+              <tbody id="tbody-planets"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <h3>Chalit table (arambha, madhya &amp; anta)</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="table-chalit">
+              <thead><tr><th>Bhava</th><th>Sign</th><th>Arambha (begin)</th><th>Madhya (mid / cusp)</th><th>Anta (end)</th></tr></thead>
+              <tbody id="tbody-chalit"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHADBALA -->
+      <section id="tab-shadbala" class="report-section">
+        <div class="section-title">
+          <h2>Shadbala &amp; Bhavabala</h2>
+          <p>Parashara six-fold strength and house potentials</p>
+        </div>
+        <div class="table-card mb-4">
+          <h3>Planetary Shadbala</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="table-shadbala">
+              <thead>
+                <tr><th>Planet</th><th>Ochcha</th><th>Saptavarg</th><th>Ojayugma</th><th>Kendra</th><th>Sthana total</th><th>Dig bala</th><th>Kala total</th><th>Chesta</th><th>Naisarg</th><th>Drik</th><th>Total (virupas)</th><th>Total (rupas)</th><th>Min req</th><th>Ratio</th><th>Rank</th></tr>
+              </thead>
+              <tbody id="tbody-shadbala"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <h3>Bhavabala (12 houses)</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="table-bhavabala">
+              <thead><tr><th>House</th><th>Sign</th><th>Lord</th><th>Bhavadhipati bala</th><th>Bhavdig bala</th><th>Bhavdrishti bala</th><th>Total virupas</th><th>Total rupas</th><th>Rank</th></tr></thead>
+              <tbody id="tbody-bhavabala"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASHTAKVARGA -->
+      <section id="tab-ashtakvarga" class="report-section">
+        <div class="section-title">
+          <h2>Ashtakvarga</h2>
+          <p>BAV, SAV and Prastharashtakavarga grids</p>
+        </div>
+        <div class="table-card mb-4">
+          <h3>SAV &amp; BAV</h3>
+          <div class="table-responsive">
+            <table class="data-table" id="table-ashtakvarga">
+              <thead>
+                <tr><th>Planet</th><th>Ari</th><th>Tau</th><th>Gem</th><th>Can</th><th>Leo</th><th>Vir</th><th>Lib</th><th>Sco</th><th>Sag</th><th>Cap</th><th>Aqu</th><th>Pis</th><th>Total</th></tr>
+              </thead>
+              <tbody id="tbody-ashtakvarga"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="card-header">
+            <h3>Prastharashtakvarga contributors</h3>
+            <div class="filter-group">
+              <label for="select-prasthara-planet">Planet</label>
+              <select id="select-prasthara-planet" class="select-styled">
+                <option value="Sun">Sun (Surya)</option>
+                <option value="Moon">Moon (Chandra)</option>
+                <option value="Mars">Mars (Mangala)</option>
+                <option value="Mercury">Mercury (Budha)</option>
+                <option value="Jupiter">Jupiter (Guru)</option>
+                <option value="Venus">Venus (Shukra)</option>
+                <option value="Saturn">Saturn (Shani)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="table-prasthara">
+              <thead>
+                <tr><th>Contributor</th><th>Ari</th><th>Tau</th><th>Gem</th><th>Can</th><th>Leo</th><th>Vir</th><th>Lib</th><th>Sco</th><th>Sag</th><th>Cap</th><th>Aqu</th><th>Pis</th><th>Total</th></tr>
+              </thead>
+              <tbody id="tbody-prasthara"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASPECTS -->
+      <section id="tab-aspects" class="report-section">
+        <div class="section-title">
+          <h2>Aspects (Drishti)</h2>
+          <p>Vedic &amp; geometric aspects with orbs and weights</p>
+        </div>
+        <div class="table-card mb-4">
+          <h3>Planetary aspects (Western + Vedic Graha Drishti first)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Planet 1</th><th>Planet 2</th><th>Aspect</th><th>Symbol</th><th>Exact angle</th><th>Separation</th><th>Orb</th><th>Weight</th><th>Nature</th></tr></thead>
+              <tbody id="tbody-planetary-aspects"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2col">
+          <div class="table-card">
+            <h3>On bhav madhya (Chalit)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Cusp</th><th>Planet</th><th>Aspect</th><th>Orb</th><th>Weight</th></tr></thead>
+                <tbody id="tbody-chalit-aspects"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="table-card">
+            <h3>On KP cusps</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Cusp</th><th>Planet</th><th>Aspect</th><th>Orb</th><th>Weight</th></tr></thead>
+                <tbody id="tbody-kp-aspects"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHAS -->
+      <section id="tab-dasha" class="report-section">
+        <div class="section-title">
+          <h2>Dasha Systems</h2>
+          <p>Vimshottari (3 levels), Yogini, Char and Lal Kitab</p>
+        </div>
+        <div class="alert-box mb-4"><strong>Dasha balance at birth:</strong> <span id="dasa-balance-text">–</span></div>
+        <div class="table-card mb-4">
+          <h3>Vimshottari explorer</h3>
+          <p class="table-hint">Click a Mahadasha to expand Antardashas; click an Antardasha for Pratyantardashas.</p>
+          <div id="vimshottari-tree-container"></div>
+        </div>
+        <div class="grid-3col">
+          <div class="table-card">
+            <h3>Yogini (36y)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Yogini</th><th>Lord</th><th>Years</th><th>Start</th><th>End</th></tr></thead>
+                <tbody id="tbody-yogini"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="table-card">
+            <h3>Char (Jaimini)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Sign</th><th>Years</th><th>Start</th><th>End</th></tr></thead>
+                <tbody id="tbody-char"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="table-card">
+            <h3>Lal Kitab (35y)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Planet</th><th>Years</th><th>Cycle</th><th>Start</th><th>End</th></tr></thead>
+                <tbody id="tbody-lalkitab-dasha"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JAIMINI -->
+      <section id="tab-jaimini" class="report-section">
+        <div class="section-title">
+          <h2>Jaimini &amp; Friendship</h2>
+          <p>Karakas, Karakamsa, avasthas and Panchadha maitri</p>
+        </div>
+        <div class="grid-2col mb-4">
+          <div class="table-card">
+            <h3>Chara Karakas</h3>
+            <table class="data-table">
+              <thead><tr><th>Karaka</th><th>Signification</th><th>Planet</th><th>Degree</th></tr></thead>
+              <tbody id="tbody-chara-karakas"></tbody>
+            </table>
+            <div class="card-footer-info" id="karakamsa-footer-info"></div>
+          </div>
+          <div class="table-card">
+            <h3>Avasthas</h3>
+            <table class="data-table">
+              <thead><tr><th>Planet</th><th>Baladi</th><th>Jagratadi</th><th>Deeptadi</th></tr></thead>
+              <tbody id="tbody-avasthas"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2col">
+          <div class="table-card">
+            <h3>Temporal friendship</h3>
+            <p class="table-hint">M = friend, S = enemy, – = neutral.</p>
+            <div class="table-responsive">
+              <table class="data-table" id="table-temporal-friendship"><tbody id="tbody-temporal-friendship"></tbody></table>
+            </div>
+          </div>
+          <div class="table-card">
+            <h3>Panchadha Maitri</h3>
+            <p class="table-hint">AM / Mit / Sam / Sht / AS.</p>
+            <div class="table-responsive">
+              <table class="data-table" id="table-panchadha-friendship"><tbody id="tbody-panchadha-friendship"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KP -->
+      <section id="tab-kp" class="report-section">
+        <div class="section-title">
+          <h2>KP System</h2>
+          <p>Ruling planets, sub-lords and 4-level significators</p>
+        </div>
+        <div class="kpi-grid mb-4" id="kp-ruling-container"></div>
+        <div class="table-card mb-4">
+          <h3>KP cusps (Placidus semi-arc)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Cusp</th><th>DMS</th><th>Rasi</th><th>Sign lord</th><th>Nakshatra</th><th>Nak lord</th><th>Sub lord</th><th>Sub-sub</th></tr></thead>
+              <tbody id="tbody-kp-cusps"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <h3>KP significators (4-fold)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>House</th><th>Lord</th><th>Occupants</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th></tr></thead>
+              <tbody id="tbody-kp-significators"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAL KITAB -->
+      <section id="tab-lalkitab" class="report-section">
+        <div class="section-title">
+          <h2>Lal Kitab, Sade Sati &amp; Varga Matrix</h2>
+          <p>Teva attributes, Shani timeline and the 16-varga matrix</p>
+        </div>
+        <div class="table-card mb-4">
+          <h3>Lal Kitab table</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Planet</th><th>House</th><th>Sign</th><th>Soya</th><th>Kismat</th><th>Jaganewala</th><th>Nature</th></tr></thead>
+              <tbody id="tbody-lalkitab-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card mb-4">
+          <h3>Sade Sati &amp; Panoti</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Cycle</th><th>Phase</th><th>Saturn sign</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+              <tbody id="tbody-sade-sati"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <h3>Shodashvarga matrix (16 vargas)</h3>
+          <p class="table-hint">House and sign for Lagna and all 9 planets.</p>
+          <div class="table-responsive">
+            <table class="data-table" id="table-shodashvarga-matrix">
+              <thead>
+                <tr><th>Body</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D7</th><th>D9</th><th>D10</th><th>D12</th><th>D16</th><th>D20</th><th>D24</th><th>D27</th><th>D30</th><th>D40</th><th>D45</th><th>D60</th></tr>
+              </thead>
+              <tbody id="tbody-shodashvarga-matrix"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-extended" class="report-section">
+        <div class="section-title">
+          <h2>Extended Calculations</h2>
+          <p>Upagrahas, Gochara, Muhurta, Sudarshana, Arudha, Argala, house systems, deep Dashas and Mangal Dosha</p>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Mangal Dosha</h3>
+          <div id="ext-mangal" class="ext-block"></div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Upagrahas</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Upagraha</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th>Pada</th><th>House</th><th>Source</th></tr></thead>
+              <tbody id="tbody-upagrahas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Gochara (transits)</h3>
+          <p class="table-hint" id="ext-gochara-date"></p>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th>House from Lagna</th><th>House from Moon</th><th>Result</th></tr></thead>
+              <tbody id="tbody-gochara"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Muhurta windows</h3>
+          <div id="ext-muhurta" class="ext-block"></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Choghadiya</th><th>Name</th><th>Start</th><th>End</th><th>Quality</th></tr></thead>
+              <tbody id="tbody-choghadiya"></tbody>
+            </table>
+          </div>
+          <div class="table-responsive" style="margin-top:10px">
+            <table class="data-table">
+              <thead><tr><th>Hora</th><th>Lord</th><th>Period</th><th>Start</th><th>End</th></tr></thead>
+              <tbody id="tbody-hora"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Sudarshana Chakra</h3>
+          <p class="table-hint" id="ext-sudarshana-age"></p>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Wheel</th><th>House</th><th>Sign</th><th>Lord</th><th>Planets</th><th>Active</th></tr></thead>
+              <tbody id="tbody-sudarshana"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Arudha Padas</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Pada</th><th>House sign</th><th>Lord</th><th>Lord sign</th><th>Arudha sign</th><th>Exception</th></tr></thead>
+              <tbody id="tbody-arudha"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Argala / Virodhargala</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>House</th><th>Argala</th><th>Virodhargala</th><th>Net</th></tr></thead>
+              <tbody id="tbody-argala"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>House systems</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Planet</th><th>Whole sign</th><th>Equal</th><th>Sripati chalit</th><th>KP Placidus</th></tr></thead>
+              <tbody id="tbody-house-systems"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card mb-4">
+          <h3>Vimshottari deep levels</h3>
+          <div id="ext-vimdeep" class="ext-block"></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Prana</th><th>Start</th><th>End</th><th>Days</th></tr></thead>
+              <tbody id="tbody-prana"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h3>Ashtottari Dasha</h3>
+          <div id="ext-ashtottari" class="ext-block"></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Mahadasha</th><th>Start</th><th>End</th><th>Years</th><th>Antardashas</th></tr></thead>
+              <tbody id="tbody-ashtottari"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      </div><!-- /report -->
+
+      <footer class="stage-footer">
+        <p class="footer-blessing">ॐ जय गणपति बाप्पा &bull; Jai Ganpati Bappa</p>
+        <p>Jyotishya Siddhanta &bull; Swiss Ephemeris DE431 &bull; Default: 13-Apr-2008, 06:35, Kolkata</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Profile modal -->
+  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Add / Edit Profile</h3>
+        <button id="modal-close-btn" class="btn-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="modal-profile-form">
+        <input type="hidden" id="m-id" value="">
+        <div class="form-group">
+          <label for="m-name">Full name</label>
+          <input type="text" id="m-name" required placeholder="e.g. Rahul Sharma">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-date">Date of birth</label>
+            <input type="date" id="m-date" min="1800-01-01" max="2100-12-31" required>
+          </div>
+          <div class="form-group">
+            <label for="m-time">Time of birth</label>
+            <input type="time" step="1" id="m-time" required>
+            <label class="check-inline" for="m-time-unknown">
+              <input type="checkbox" id="m-time-unknown">
+              <span>No birth time — DOB only</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-city">City &amp; country</label>
+          <input type="text" id="m-city" required placeholder="e.g. Mumbai, India">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-lat">Latitude (°N)</label>
+            <input type="number" step="0.0001" id="m-lat" min="-90" max="90" required value="19.0760">
+          </div>
+          <div class="form-group">
+            <label for="m-lon">Longitude (°E)</label>
+            <input type="number" step="0.0001" id="m-lon" min="-180" max="180" required value="72.8777">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="m-gender">Gender</label>
+            <select id="m-gender" class="select-styled">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-tz">Timezone (UTC±h)</label>
+            <input type="number" step="0.01" id="m-tz" min="-12" max="14" value="5.5" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-notes">Notes (optional)</label>
+          <input type="text" id="m-notes" placeholder="Remarks">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-white">Save &amp; switch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

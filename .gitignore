@@ -1,0 +1,8 @@
+target/
+*.log
+profiles.json.bak
+profiles.json.tmp
+calculated family files/
+__pycache__/
+*.pyc
+.DS_Store
