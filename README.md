@@ -83,9 +83,8 @@ VORTEX2_BIND=0.0.0.0:5000 ./target/release/vortex2
 
 ## Android
 
-See the companion Termux repository
-`astrology-termux-v2-siddhivinayaka`, or run `termux android version/install-and-run.sh`
-from this project on a phone.
+See the companion private repository `astrology-termux-v2-siddhivinayaka` for a
+one-command Termux build.
 
 ## Data and privacy
 
